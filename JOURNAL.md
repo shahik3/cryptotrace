@@ -1,59 +1,82 @@
-# Project Journal: CryptoTrace
+# CryptoTrace: Project Journal
 
-## 6 Nov 2026
-- Did: Today I have created the cryptotrace repository on GITHub and set up the project folders, .gitignore file and he CI  check in vs code 
-- Problem: Managed to mess up the initial setup by accidentally cloning the repository recursively inside itself three times, leaving my Git config on the default "krishana bikram Shahi" placeholder, and starting out with a completely blank .gitignore.
-- Fix: Cleaned it all up by stripping out the nested duplicate directories, properly configuring my real name and email in Git, and writing out a custom .gitignore file tailored to the project.
-- Learned: Left the .gitignore blank, which risked accidentally leaking passwords, environment keys, and private data to GitHub.
-- Next: I am  doing signup in databrics and linked to my github repository
+A short diary of what I built, what went wrong, and what I learned.
 
+| Date | What I did | Done |
+|---|---|---|
+| 6 Nov | Set up the GitHub repo and a safety file (`.gitignore`) | ✅ |
+| 7 Nov | Connected Databricks to GitHub | ✅ |
+| 17 Nov | Uploaded the raw data | ✅ |
+| 18 Nov | Built the Bronze layer (raw data) | ✅ |
+| 19 Nov | Cleaned the data (Silver layer) | ✅ |
+| 20 Nov | Built summaries (Gold layer) and simple SQL rules | ✅ |
+| 23 Nov | Trained a Random Forest model | ✅ |
+| 29 Nov | Made the Power BI dashboard | ✅ |
+| 5 Dec | Made a desktop app | ✅ |
+| 7–8 Dec | Tidied the README, screenshots and data safety | ✅ |
 
-## 2026-11-07: Repository and Databricks setup
+---
 
-**What I did**
-- Created the GitHub repository `cryptotrace`.
-- Added a `.gitignore` file so data files are never uploaded.
-- Linked a Databricks Git folder to the repository.
+## 6 Nov: Setup
+- **What I did:** Made the repo, folders and a secret-scanning check.
+- **What went wrong:** I cloned the repo into itself by mistake. My Git name wasn't set, and `.gitignore` was empty.
+- **Fix:** Deleted the extra copies, set my name and email, and filled in `.gitignore` so data and secrets stay off GitHub.
+- **Lesson:** An empty `.gitignore` can leak private files.
 
-**What I learned**
-- The Elliptic data licence does not allow sharing, so the CSV files must stay out of GitHub.
+## 7 Nov: Databricks link
+- **What I did:** Linked Databricks to the repo and tested it with a small notebook.
+- **Lesson:** The Elliptic data can't be shared, so the CSV files stay off GitHub.
 
-## 2026-11-17: Raw data upload and schemas
+## 17 Nov: Uploading the data
+- **What I did:** Created the `bronze`, `silver` and `gold` schemas and uploaded the three CSV files.
+- **What went wrong:** The features file was 657 MB, much bigger than I expected.
+- **Fix:** I checked the maths. About 204,000 rows with 167 columns makes a file that size.
+- **Lesson:** Check real file sizes before guessing.
 
-**What I did**
-- Created the schemas `bronze`, `silver` and `gold` in Databricks.
-- Created a volume `bronze.raw` and uploaded the three Elliptic CSV files.
+## 18 Nov: Bronze layer
+- **What I did:** Loaded the three files into tables and named the 167 feature columns. I also wrote ADR-001, which explains why I chose Databricks and the Bronze → Silver → Gold design.
+- **What went wrong:** A few errors: a cell with only a file name, a table that wasn't saved yet, a Git change that blocked `git pull`, and a terminal that wouldn't start.
+- **Fix:** Fixed the code, ran the save cell first, discarded the local change, and restarted the compute.
+- **Result:** 203,769 transactions and 234,355 links, which matches the dataset description. No data files were uploaded to GitHub.
 
-**What went wrong**
-- I expected the features file to be about 100 MB. It was 657.73 MB.
+## 19 Nov: Cleaning the data (Silver layer)
+- **What I did:** Checked the data, fixed the column types, and joined the labels.
+- **Checks passed:** No duplicate IDs, no missing values, all 49 time steps present, and no rows lost in the join.
+- **What went wrong:** I saved a notebook without the `.ipynb` ending, so GitHub couldn't open it.
+- **Fix:** Deleted the wrong file and saved it again correctly.
+- **Lesson:** Check file names before committing.
 
-**How I fixed it**
-- I checked the numbers. About 204,000 rows with 167 columns is a large file, so the size is normal.
+## 20 Nov: Summaries (Gold layer) and SQL rules
+- **What I did:** Made summary tables: 4,545 illicit, 42,019 licit and 157,205 unknown transactions. I also wrote three SQL rules that give each transaction a risk score from 0 to 100:
+  - Sends to 10 or more wallets: 30 points
+  - Receives from 10 or more wallets: 30 points
+  - Linked to a known illicit transaction: 40 points
+- **What went wrong:** A notebook name had two dots in it, so I renamed it.
+- **Lesson:** The rules are easy to explain, but they only caught about 15% of illicit transactions on the test data. I needed a better method.
 
-**What I learned**
-- Check real file sizes before estimating.
+## 23 Nov: Random Forest model
+- **What I did:** Trained a Random Forest (100 trees) on the earlier time steps and tested it on the later ones, so the test was fair.
+- **Result:** Precision 0.99 and recall 0.69. It caught 746 illicit transactions, missed 337, and raised only 7 false alarms.
+- **What I found:** Recall was 81% in the first test period but only 2% later, after a dark market closed. The model struggles when behaviour changes.
+- **Lesson:** Splitting by time gives an honest result. A random split would hide this drop.
 
-## 2026-11-18: Bronze layer
+## 29 Nov: Power BI dashboard
+- **What I did:** Built three pages: Overview, Suspicious Transactions and Model Results.
 
-**What I did**
-- Loaded the features file with the header turned off and named all 167 columns.
-- Loaded the classes and edgelist files with the header turned on.
-- Added two tracking columns to each table: `_ingested_at` (load time) and `_source_file` (file name).
-- Saved the three tables as `bronze.elliptic_txs_features`, `bronze.elliptic_txs_classes` and `bronze.elliptic_txs_edgelist`.
+## 5 Dec: Desktop app
+- **What I did:** Built a simple offline app with four pages: Dashboard, Transactions, Search and About.
+- **What went wrong:** On my Mac, the app opened as a blank window when I used the built-in Python.
+- **Fix:** I run it with the Python 3.13 from python.org instead.
 
-**What went wrong and how I fixed it**
-- The first load cell contained only a file name, so Python raised a NameError. I replaced it with a proper read statement.
-- The count cell raised TABLE_OR_VIEW_NOT_FOUND because the save step had not run yet. I ran the save cell and the tables appeared.
-- The GitHub pull was blocked by a local `.gitignore` change. The same lines were already on GitHub, so I discarded the local change in the Web Terminal and pulled again.
-- The Web Terminal would not start because the compute was switched off. I started Default Interactive Compute.
+## 7–8 Dec: Tidy-up
+- **What I did:** Rewrote the README in plain English with my own screenshots. Fixed the Power BI time order and two broken badges.
+- **Data safety:** Removed the file with every transaction ID and label from GitHub. It stays on my laptop for the app. I also hid my email in a screenshot.
+- **Lesson:** Check everything before it goes public: data, emails and file names.
 
-**Result**
-- Row counts: features 203,769, classes 203,769, edgelist 234,355. These match the dataset description.
-- Committed `pipeline/01_bronze_ingest.ipynb` as "Bronze layer: load raw Elliptic data" (commit b6feb50) and pushed it to `main`.
-- No data files were committed.
+---
 
-**AI use**
-- I used an AI assistant for explanations and code suggestions during the bronze stage. This is declared in my AI Use Statement.
+### AI use
+I used an AI assistant to help me understand concepts and to shape the wording and layout of the README and this journal. The pipeline, results, screenshots and diagram are my own work.
 
-**Next**
-- Silver layer: profile the raw data, clean it, and run data quality checks.
+### Next
+- Finish the GitHub About box and pin the repo.
