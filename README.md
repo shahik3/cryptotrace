@@ -6,8 +6,10 @@
 
 [![CI](https://github.com/shahik3/cryptotrace/actions/workflows/ci.yml/badge.svg)](https://github.com/shahik3/cryptotrace/actions/workflows/ci.yml)
 ![Databricks](https://img.shields.io/badge/Databricks-Free%20Edition-FF3621)
+![Python](https://img.shields.io/badge/Python-PySpark%20%7C%20scikit--learn-3776AB
 ![Power BI](https://img.shields.io/badge/Power%20BI-Dashboard-F2C811?logo=powerbi&logoColor=black)
-![Python](https://img.shields.io/badge/Python-PySpark%20%7C%20scikit--learn-3776AB)
+)
+![Tkinter](https://img.shields.io/badge/Tkinter-Desktop%20App-2E6DA4)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green)
 
 <img src="docs/images/app-dashboard.png" alt="CryptoTrace desktop app dashboard" width="90%">
